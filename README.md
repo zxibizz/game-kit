@@ -67,5 +67,8 @@ Bump `VERSION`, note the change below, tag `vX.Y.Z`. Games move to it one by one
 
 ## Changes
 
+- `0.2.0` — for Roll: `live`, `fxBus`, `noiseBuffer`, `level` in `kit/audio.js` (a game's own hum and wind);
+  `closeTopSheet` and Escape that only closes a sheet (`kit/ui.js`); `lang=` on the language buttons; `updateWanted`
+  and `checkNow` in `kit/update.js`; extra fields per frame in `kit/perf.js`.
 - `0.1.0` — the first version: taken out of Roll 0.27.0 (window, canvas, sound, updates, languages), the snake
   0.32.2 (words with arguments) and Fruit Defense 0.34.1 (the iOS 26 window below the status bar).

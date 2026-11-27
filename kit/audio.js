@@ -102,6 +102,13 @@ function ensure() {   // only from gestures
 
 // for test scripts: the nodes the sound goes through
 export const audioTap = () => ({ actx, master, busComp, fxOut });
+// For a game's own long-running sounds (a hum, a wind): the context when sound can play now (null otherwise), the bus
+// the effects go into, the shared looping noise and the master level (squared volume). Nodes made on a context die
+// with it: rebuild them in initAudio's onContext.
+export const live = () => (canSound() ? actx : null);
+export const fxBus = () => out();
+export const noiseBuffer = () => noise();
+export const level = () => gainOf();
 
 // settings: the game's settings object; tracks: ids of the music files (public/music/<id>.mp3), none — no music;
 // onContext(ctx): called for every new audio context (a game with its own long-running nodes rebuilds them there)

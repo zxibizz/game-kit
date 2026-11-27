@@ -9,7 +9,12 @@ export const on = (id, fn) => $(id).addEventListener('click', fn);
 
 // Sheets open one over another; Escape and a tap beside the card close the top one (unless it is `modal`).
 const stack = [];
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && stack.length && !stack[stack.length - 1].modal) stack[stack.length - 1].close(); });
+// (the key is the sheet's alone: a game's own keydown listener, added later, does not see it)
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !stack.length || stack[stack.length - 1].modal) return;
+  stack[stack.length - 1].close();
+  e.preventDefault(); e.stopImmediatePropagation();
+});
 
 export function sheet(id, { label = '', modal = false, onClose = () => {}, cls = '' } = {}) {
   const el = document.createElement('section');
@@ -34,6 +39,12 @@ export function sheet(id, { label = '', modal = false, onClose = () => {}, cls =
   return s;
 }
 export const anySheetOpen = () => stack.length > 0;
+// close the top sheet (a game's own key for "back"); false when none is open
+export function closeTopSheet() {
+  if (!stack.length) return false;
+  stack[stack.length - 1].close();
+  return true;
+}
 
 // a round "done" button for the bottom of a card
 export function doneButton(onClick) {
@@ -50,7 +61,8 @@ export function langSheet({ beforeReload = () => {}, drop = [] } = {}) {
   const list = document.createElement('div');
   list.className = 'langs';
   s.card.append(list, doneButton(() => s.close()));
-  const opt = (code, html, isOn, cls = '') => `<button class="${cls}${isOn ? ' on' : ''}" data-lang="${code}" aria-pressed="${isOn}">${html}</button>`;
+  // (lang= on each: the name is drawn with the fonts of its own script)
+  const opt = (code, html, isOn, cls = '') => `<button class="${cls}${isOn ? ' on' : ''}" data-lang="${code}"${code ? ` lang="${code}"` : ''} aria-pressed="${isOn}">${html}</button>`;
   list.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lang]');
     if (!b) return;
