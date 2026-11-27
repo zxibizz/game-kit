@@ -61,6 +61,10 @@ metadata:
     lbipam.cilium.io/ips: "__IP__"
 spec:
   type: LoadBalancer
+  # Local: the node with the pod announces the address and the client keeps its own IP. With Cluster the address may
+  # be announced by another node (k8s-eff-node-vm, seen 2026-11-27), whose traffic reaches the pod as `world` and is
+  # dropped by the fromCIDR rule below.
+  externalTrafficPolicy: Local
   selector: {app: __APP__-game}
   ports:
     - {name: http, port: 8080, targetPort: http}
