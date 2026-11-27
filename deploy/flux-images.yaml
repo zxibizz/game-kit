@@ -1,0 +1,18 @@
+# --- __APP__-game (apps/__APP__-game): public image ghcr.io/zxibizz/__APP__-game, no pull secret. X.Y.Z tags of the
+# releases of zxibizz/__APP__-game; 0.x by itself, 1.0 by hand.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata: {name: __APP__-game, namespace: flux-system}
+spec:
+  image: ghcr.io/zxibizz/__APP__-game
+  interval: 10m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata: {name: __APP__-game, namespace: flux-system}
+spec:
+  imageRepositoryRef: {name: __APP__-game}
+  filterTags: {pattern: '^(?P<v>0\.\d+\.\d+)$', extract: '$v'}
+  policy: {semver: {range: '>=0.1.0 <1.0.0'}}
+  digestReflectionPolicy: Always
+  interval: 10m

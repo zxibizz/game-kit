@@ -1,0 +1,80 @@
+# __APP__-game: browser game «__TITLE__» (repo zxibizz/__APP__-game, see my-homelab-docs/services/__APP__-game.md).
+# Static files and /healthz only, no state: the game runs entirely in the browser.
+# Managed by Flux: changes in this file roll out by themselves after a push to main.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: __APP__-game
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __APP__-game
+  namespace: __APP__-game
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: __APP__-game}
+  template:
+    metadata:
+      labels: {app: __APP__-game}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: game
+          # Updated by Flux (k8s/flux/images.yaml): X.Y.Z tags of the repo's releases. Keep the marker at the end of the line.
+          image: ghcr.io/zxibizz/__APP__-game:__VERSION__ # {"$imagepolicy": "flux-system:__APP__-game"}
+          ports:
+            - {name: http, containerPort: 8080}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+# Caddy (opnsense): __APP__.games.bubas.cc (public, domain *.games.bubas.cc, DNS — CNAME *.games in Cloudflare)
+# → __IP__:8080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: __APP__-game
+  namespace: __APP__-game
+  annotations:
+    lbipam.cilium.io/ips: "__IP__"
+spec:
+  type: LoadBalancer
+  selector: {app: __APP__-game}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+# In: LAN only (Caddy on opnsense proxies from the internet). Out: nothing, the game needs no network.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: __APP__-game
+  namespace: __APP__-game
+spec:
+  endpointSelector:
+    matchLabels: {app: __APP__-game}
+  ingress:
+    - fromCIDR: [10.99.0.0/16]
+      toPorts: [{ports: [{port: "8080", protocol: TCP}]}]
+  egress: [{}] # an empty rule = no egress at all
