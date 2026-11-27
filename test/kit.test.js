@@ -39,6 +39,19 @@ test('a game that edits its copy of the kit, or forgets a file in sw.js, fails i
   fs.rmSync(path.dirname(dir), { recursive: true, force: true });
 });
 
+test('kit-sync drops a file the new kit no longer has; new-game refuses a title that would break the files', async () => {
+  const dir = path.join(tmp(), 'demo');
+  await newGame({ dir, app: 'demo', title: 'Demo' });
+  const lock = JSON.parse(fs.readFileSync(path.join(dir, 'kit.lock.json'), 'utf8'));
+  lock.files['tools/old-tool.mjs'] = 'x';
+  fs.writeFileSync(path.join(dir, 'kit.lock.json'), JSON.stringify(lock));
+  fs.writeFileSync(path.join(dir, 'tools/old-tool.mjs'), '// from an old kit\n');
+  node(dir, 'tools/kit-sync.mjs', KIT);
+  assert.ok(!fs.existsSync(path.join(dir, 'tools/old-tool.mjs')));
+  await assert.rejects(newGame({ dir: path.join(tmp(), 'x'), app: 'xy', title: 'The "X"' }), /no quotes/);
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+});
+
 test('release writes the version in all three places', async () => {
   const dir = path.join(tmp(), 'demo');
   await newGame({ dir, app: 'demo', title: 'Demo' });

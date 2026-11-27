@@ -61,11 +61,12 @@ function copyTree(src, dst, map) {
 export async function newGame({ dir, app, title, desc }) {
   if (!dir || !app || !title) throw new Error('usage: node tools/new-game.mjs <dir> --app <id> --title "<Name>" [--desc "<one line>"]');
   if (!/^[a-z][a-z0-9-]{1,20}$/.test(app)) throw new Error(`--app: short, lowercase latin letters, digits and "-": ${app}`);
+  // the title and the description go into HTML, JS and JSON as they are
+  for (const [k, val] of [['title', title], ['desc', desc || '']]) if (/["\\<>&`$]/.test(val)) throw new Error(`--${k}: no quotes, backslashes, <, >, &, \` or $: ${val}`);
   desc = desc || `${title}: no ads, works offline`;
   const dst = path.resolve(dir);
   if (fs.existsSync(dst) && fs.readdirSync(dst).filter((f) => f !== '.git').length) throw new Error(`${dst} is not empty`);
-  const q = (s) => JSON.stringify(s).slice(1, -1);
-  const map = (s) => s.replaceAll('__APP__', app).replaceAll('__TITLE__', title).replaceAll('__DESC__', q(desc));
+  const map = (s) => s.replaceAll('__APP__', app).replaceAll('__TITLE__', title).replaceAll('__DESC__', desc);
   copyTree(path.join(KIT, 'template'), dst, map);
   // every language starts with the English words
   const en = fs.readFileSync(path.join(dst, 'public/lang/en.js'), 'utf8').replace(/^\/\/.*\n\/\/.*\n/, '');
