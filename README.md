@@ -67,6 +67,8 @@ Bump `VERSION`, note the change below, tag `vX.Y.Z`. Games move to it one by one
 
 ## Changes
 
+- `0.3.0` — for Hop: `setTracks(list)` in `kit/audio.js` — music of its own for each place of a game (a world): the
+  track playing goes on until one of the new list is ready and fades into it.
 - `0.2.0` — for Roll: `live`, `fxBus`, `noiseBuffer`, `level` in `kit/audio.js` (a game's own hum and wind);
   `closeTopSheet` and Escape that only closes a sheet (`kit/ui.js`); `lang=` on the language buttons; `updateWanted`
   and `checkNow` in `kit/update.js`; extra fields per frame in `kit/perf.js`; `[data-tap]` keeps quick taps from the
